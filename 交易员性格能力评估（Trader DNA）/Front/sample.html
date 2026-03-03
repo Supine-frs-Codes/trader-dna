@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deltapex | 职业交易员系统评估与诊断</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* 1. 核心引擎容器定位 */
+        .engine-hub {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 520px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 2. 中心大脑脉冲动画 */
+        .core-brain {
+            width: 160px;
+            height: 160px;
+            background: radial-gradient(circle, #ef4444 0%, #7f1d1d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 50px rgba(239, 68, 68, 0.3);
+            z-index: 10;
+            border: 4px solid rgba(212, 175, 55, 0.2);
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 50px rgba(239, 68, 68, 0.3);
+            }
+
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 80px rgba(239, 68, 68, 0.5);
+            }
+        }
+
+        /* 3. 卫星组件样式 */
+        .attribute-sat {
+            position: absolute;
+            width: 280px;
+            background: rgba(255, 255, 255, 0.8);
+            /* 这里改回白色背景以适应 sample.html 的亮色风格 */
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            padding: 1.5rem;
+            border-radius: 1.25rem;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .attribute-sat:hover {
+            border-color: var(--depai-red);
+            transform: translateY(-5px);
+            background: #fff;
+        }
+
+        /* 4. 卫星位置绝对定位 */
+        .sat-1 {
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .sat-2 {
+            bottom: 40px;
+            left: 0;
+        }
+
+        .sat-3 {
+            bottom: 40px;
+            right: 0;
+        }
+
+        .data-line {
+            position: absolute;
+            background: linear-gradient(180deg, var(--depai-red), transparent);
+            z-index: 1;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --depai-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* 系统内核矩阵容器 */
+        .system-matrix {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 2rem;
+            background: rgba(15, 23, 42, 0.02);
+            border-radius: 2rem;
+            border: 1px dashed rgba(212, 175, 55, 0.3);
+        }
+
+        .matrix-module {
+            flex: 1;
+            background: white;
+            padding: 2rem 1.5rem;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        /* 算法扫描动效 */
+        .matrix-module::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--depai-red), transparent);
+            animation: scanLine 3s infinite linear;
+            opacity: 0;
+        }
+
+        .matrix-module:hover::after {
+            opacity: 1;
+        }
+
+        @keyframes scanLine {
+            0% {
+                top: 0;
+            }
+
+            100% {
+                top: 100%;
+            }
+        }
+
+        .module-id {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: var(--depai-gold);
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        /* 神经网络背景画布 */
+        #plexus-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.35;
+        }
+
+        /* 高级磨砂玻璃卡片 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 诊断模组容器 */
+        .matrix-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        /* 单个模组样式 */
+        .matrix-item {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            /* 金色边框 */
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        .matrix-item i {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            display: block;
+            color: var(--depai-red);
+        }
+
+        .matrix-item h5 {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .matrix-item p {
+            font-size: 0.75rem;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        /* 扫描动效：呼吸灯 */
+        .scanning-active {
+            border-color: var(--depai-red) !important;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+            transform: translateY(-5px);
+        }
+
+        /* 交互点亮效果 */
+        .group:hover .icon-box {
+            background-color: var(--depai-red);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* 文字洗牌动效样式 */
+        .scramble-text {
+            color: var(--depai-red);
+            display: inline-block;
+            min-width: 320px;
+            text-align: left;
+        }
+
+        /* 渐进式浮现 */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.8s forwards;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="text-slate-600 antialiased">
+
+    <canvas id="plexus-canvas"></canvas>
+
+    <nav class="fixed top-0 w-full z-50 bg-white/60 backdrop-blur-md border-b border-slate-100 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    class="rounded-lg shadow-sm">
+                    <rect width="32" height="32" rx="6" fill="#ef4444" />
+                    <path
+                        d="M10 8H16C19.3137 8 22 10.6863 22 14V18C22 21.3137 19.3137 24 16 24H10V8ZM13.5 11.5V20.5H16C17.3807 20.5 18.5 19.3807 18.5 18V14C18.5 12.6193 17.3807 11.5 16 11.5H13.5Z"
+                        fill="white" />
+                </svg>
+                <div class="flex items-baseline">
+                    <span class="text-slate-900 font-bold tracking-tighter text-2xl uppercase">Deltapex</span>
+                    <span class="ml-2 text-slate-400 font-light text-xl uppercase tracking-tight">Trading</span>
+                </div>
+            </div>
+
+            <div
+                class="text-[10px] font-bold tracking-[0.2em] text-[#ef4444] border border-red-100 px-3 py-1 rounded-full bg-red-50 uppercase">
+                Institutional Grade
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10 pt-32 pb-20 px-6">
+        <div class="max-w-5xl mx-auto text-center">
+
+            <div class="fade-up" style="animation-delay: 0.2s">
+                <span
+                    class="inline-block px-4 py-1.5 bg-red-50 text-[#ef4444] rounded-full text-[10px] font-bold tracking-widest mb-6 uppercase">Professional
+                    Diagnostic Tool</span>
+                <h1 class="text-5xl md:text-7xl font-bold text-slate-900 tracking-tighter mb-8 leading-[1.1]">
+                    诊断您的 <span class="scramble-text" id="scramble-target">交易缺陷</span>
+                </h1>
+                <p class="text-lg text-slate-500 mb-12 max-w-2xl mx-auto leading-relaxed">
+                    不仅是评估，更是为了迭代。德湃评估系统通过深度博弈场景演算，诊断您交易系统中的逻辑漏洞与决策偏差，助您搭建职业级交易闭环。
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 mb-16 text-left fade-up" style="animation-delay: 0.4s">
+
+                <div class="group glass-card p-8 rounded-2xl relative overflow-hidden">
+                    <div
+                        class="icon-box w-14 h-14 bg-slate-50 rounded-xl flex items-center justify-center mb-6 text-slate-400 transition-all duration-300">
+                        <i class="fa-solid fa-chart-line text-2xl"></i>
+                    </div>
+                    <h3 class="text-slate-900 text-xl font-bold mb-3">交易评估</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">基于 L2 订单流博弈逻辑，追踪机构足迹，识别传统 K 线无法观测的流动性陷阱与逻辑漏洞。</p>
+                    <div
+                        class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-[#ef4444] to-red-400 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500">
+                    </div>
+                </div>
+
+                <div class="group glass-card p-8 rounded-2xl relative overflow-hidden">
+                    <div
+                        class="icon-box w-14 h-14 bg-slate-50 rounded-xl flex items-center justify-center mb-6 text-slate-400 transition-all duration-300">
+                        <i class="fa-solid fa-brain text-2xl"></i>
+                    </div>
+                    <h3 class="text-slate-900 text-xl font-bold mb-3">性格建模</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">评估 R/E 维度心理回撤极限，诊断并纠正由于情绪干扰导致的执行偏差与抗单顽疾。</p>
+                    <div
+                        class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-[#ef4444] to-red-400 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500">
+                    </div>
+                </div>
+
+                <div class="group glass-card p-8 rounded-2xl relative overflow-hidden">
+                    <div
+                        class="icon-box w-14 h-14 bg-slate-50 rounded-xl flex items-center justify-center mb-6 text-slate-400 transition-all duration-300">
+                        <i class="fa-solid fa-microchip text-2xl"></i>
+                    </div>
+                    <h3 class="text-slate-900 text-xl font-bold mb-3">AI 诊断</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">流式报告输出，生成多维度量化评估，提供从 0 到 1 的职业化系统重建建议。</p>
+                    <div
+                        class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-[#ef4444] to-red-400 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500">
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="window.location.href='assessment.html'"
+                class="fade-up bg-[#ef4444] hover:bg-[#b71c1c] text-white font-bold px-16 py-5 rounded-full shadow-2xl shadow-red-200 transition-all hover:scale-105 active:scale-95"
+                style="animation-delay: 0.6s">
+                开始评估您的交易系统
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // --- 神经网络背景逻辑：优化为鼠标聚集效果 ---
+        const canvas = document.getElementById('plexus-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null };
+
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+        window.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+
+        function initPlexus() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            const count = window.innerWidth < 768 ? 50 : 120;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: (Math.random() - 0.5) * 0.4,
+                    originVx: (Math.random() - 0.5) * 0.4,
+                    originVy: (Math.random() - 0.5) * 0.4
+                });
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                // 基础运动
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // 鼠标交互：聚集（引力）效果
+                if (mouse.x !== null) {
+                    const dx = mouse.x - p.x;
+                    const dy = mouse.y - p.y;
+                    const dist = Math.hypot(dx, dy);
+                    const forceRange = 150; // 吸引力范围
+
+                    if (dist < forceRange) {
+                        const strength = (forceRange - dist) / forceRange;
+                        // 向鼠标位置平滑聚集
+                        p.vx += dx * strength * 0.01;
+                        p.vy += dy * strength * 0.01;
+
+                        // 限制最大聚集速度，防止粒子飞出
+                        const speedLimit = 3;
+                        p.vx = Math.max(Math.min(p.vx, speedLimit), -speedLimit);
+                        p.vy = Math.max(Math.min(p.vy, speedLimit), -speedLimit);
+                    } else {
+                        // 离开范围后缓慢恢复原始速度
+                        p.vx += (p.originVx - p.vx) * 0.01;
+                        p.vy += (p.originVy - p.vy) * 0.01;
+                    }
+                } else {
+                    // 无鼠标时维持基础速度
+                    p.vx += (p.originVx - p.vx) * 0.02;
+                    p.vy += (p.originVy - p.vy) * 0.02;
+                }
+
+                // 边界反弹
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                // 绘制节点
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fill();
+
+                // 绘制连线
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    const connectionDist = 180;
+                    if (dist < connectionDist) {
+                        // 连线透明度受距离影响
+                        let alpha = 0.25 * (1 - dist / connectionDist);
+                        // 如果粒子在鼠标聚集范围内，增加连线亮度
+                        if (mouse.x !== null) {
+                            const mouseDist = Math.hypot(mouse.x - p.x, mouse.y - p.y);
+                            if (mouseDist < 150) alpha *= 1.5;
+                        }
+                        ctx.strokeStyle = `rgba(239, 68, 68, ${alpha})`;
+                        ctx.lineWidth = 0.7;
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(render);
+        }
+
+        // --- 文字洗牌动效逻辑 ---
+        class TextScramble {
+            constructor(el) {
+                this.el = el;
+                this.chars = '!<>-_\\/[]{}—=+*^?#________';
+                this.update = this.update.bind(this);
+            }
+            setText(newText) {
+                const oldText = this.el.innerText;
+                const length = Math.max(oldText.length, newText.length);
+                const promise = new Promise((resolve) => this.resolve = resolve);
+                this.queue = [];
+                for (let i = 0; i < length; i++) {
+                    const from = oldText[i] || '';
+                    const to = newText[i] || '';
+                    const start = Math.floor(Math.random() * 40);
+                    const end = start + Math.floor(Math.random() * 40);
+                    this.queue.push({ from, to, start, end });
+                }
+                cancelAnimationFrame(this.frameRequest);
+                this.frame = 0;
+                this.update();
+                return promise;
+            }
+            update() {
+                let output = '';
+                let complete = 0;
+                for (let i = 0, n = this.queue.length; i < n; i++) {
+                    let { from, to, start, end, char } = this.queue[i];
+                    if (this.frame >= end) { complete++; output += to; }
+                    else if (this.frame >= start) {
+                        if (!char || Math.random() < 0.28) { char = this.randomChar(); this.queue[i].char = char; }
+                        output += `<span class="opacity-50 text-slate-300 font-mono text-2xl">${char}</span>`;
+                    } else { output += from; }
+                }
+                this.el.innerHTML = output;
+                if (complete === this.queue.length) { this.resolve(); }
+                else { this.frameRequest = requestAnimationFrame(this.update); this.frame++; }
+            }
+            randomChar() { return this.chars[Math.floor(Math.random() * this.chars.length)]; }
+        }
+
+        const phrases = ['交易缺陷', '逻辑漏洞', '执行偏差', '系统短板'];
+        const el = document.getElementById('scramble-target');
+        const fx = new TextScramble(el);
+        let counter = 0;
+        const next = () => {
+            fx.setText(phrases[counter]).then(() => {
+                setTimeout(next, 2500);
+            });
+            counter = (counter + 1) % phrases.length;
+        };
+
+        window.addEventListener('resize', initPlexus);
+        initPlexus(); render(); next();
+    </script>
+</body>
+
+</html>

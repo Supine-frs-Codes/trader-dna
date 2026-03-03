@@ -1,0 +1,15 @@
+{
+  "name": "trader-dna-supabase",
+  "version": "1.0.0",
+  "description": "Supabase Edge Functions and tests for Trader DNA assessment system",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "^1.6.0",
+    "fast-check": "^3.19.0",
+    "@supabase/supabase-js": "^2.43.0"
+  }
+}

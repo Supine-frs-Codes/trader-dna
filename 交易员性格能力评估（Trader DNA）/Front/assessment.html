@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deltapex | 职业交易员系统评估</title>
+    <script src="config.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* 登录/注册弹窗 */
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(10, 12, 16, 0.85);
+            backdrop-filter: blur(15px);
+            display: flex;
+            items-center;
+            justify-content: center;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 2rem;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --depai-red: #ef4444;
+            --depai-gold: #D4AF37;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* 神经网络背景画布 */
+        #plexus-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.35;
+        }
+
+        /* 高级磨砂玻璃卡片 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            background: linear-gradient(90deg, var(--depai-red), #f87171);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 选项按钮 */
+        .option-btn {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(15, 23, 42, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-btn:hover {
+            border-color: var(--depai-red);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.15);
+        }
+
+        /* 德湃金选中状态 */
+        .option-selected {
+            border-color: var(--depai-gold) !important;
+            background: rgba(212, 175, 55, 0.1) !important;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.35) !important;
+            transform: scale(1.02);
+        }
+
+        .option-selected .option-label {
+            background: var(--depai-gold) !important;
+            color: white !important;
+        }
+
+        /* 滑动动画 */
+        @keyframes slideOutLeft {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .slide-out-left {
+            animation: slideOutLeft 0.35s ease-out forwards;
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.35s ease-out forwards;
+        }
+
+        /* Loading 动效 */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.4;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes typing {
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 100%;
+            }
+        }
+
+        .loading-dot {
+            animation: pulse 1.4s infinite;
+        }
+
+        .loading-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .loading-text {
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 2px solid var(--depai-red);
+            animation: typing 2s steps(30) forwards, blink 0.8s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                border-color: transparent;
+            }
+        }
+
+        /* 渐进式浮现 */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.6s forwards;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 维度标签颜色 */
+        .dim-R {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .dim-E {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .dim-L {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .dim-F {
+            background: #fefce8;
+            color: #ca8a04;
+        }
+    </style>
+</head>
+
+<body class="text-slate-600 antialiased">
+
+    <canvas id="plexus-canvas"></canvas>
+
+
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 w-full z-50 bg-white/60 backdrop-blur-md border-b border-slate-100 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    class="rounded-lg shadow-sm">
+                    <rect width="32" height="32" rx="6" fill="#ef4444" />
+                    <path
+                        d="M10 8H16C19.3137 8 22 10.6863 22 14V18C22 21.3137 19.3137 24 16 24H10V8ZM13.5 11.5V20.5H16C17.3807 20.5 18.5 19.3807 18.5 18V14C18.5 12.6193 17.3807 11.5 16 11.5H13.5Z"
+                        fill="white" />
+                </svg>
+                <div class="flex items-baseline">
+                    <span class="text-slate-900 font-bold tracking-tighter text-2xl uppercase">Deltapex</span>
+                    <span class="ml-2 text-slate-400 font-light text-xl uppercase tracking-tight">Trading</span>
+                </div>
+            </div>
+
+            <div
+                class="text-[10px] font-bold tracking-[0.2em] text-[#ef4444] border border-red-100 px-3 py-1 rounded-full bg-red-50 uppercase">
+                trader DNA Assessment
+            </div>
+        </div>
+    </nav>
+
+    <!-- 进度条区域 -->
+    <div class="fixed top-[73px] left-0 w-full z-40 bg-white/80 backdrop-blur-sm border-b border-slate-100 px-6 py-3">
+        <div class="max-w-3xl mx-auto">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-slate-700">
+                    问题 <span id="current-num" class="text-[#ef4444]">1</span> / <span id="total-num">20</span>
+                </span>
+                <span id="dimension-tag" class="text-xs font-bold px-3 py-1 rounded-full dim-R">
+                    风险耐受度 (R)
+                </span>
+            </div>
+            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="progress-bar" class="progress-bar h-full rounded-full" style="width: 5%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <main class="relative z-10 pt-40 pb-20 px-6 min-h-screen">
+        <div class="max-w-3xl mx-auto">
+
+            <!-- 题目卡片容器 -->
+            <div id="question-container" class="glass-card rounded-3xl p-8 md:p-12 shadow-xl">
+
+                <!-- 题目内容 -->
+                <div id="question-card" class="fade-up">
+                    <h2 id="question-text" class="text-2xl md:text-3xl font-bold text-slate-900 leading-relaxed mb-10">
+                        加载中...
+                    </h2>
+
+                    <!-- 选项列表 -->
+                    <div id="options-container" class="space-y-4">
+                        <!-- Options will be dynamically inserted here -->
+                    </div>
+                </div>
+
+                <!-- Loading 状态 (隐藏) -->
+                <div id="loading-container" class="hidden text-center py-16">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-red-50 rounded-full mb-8">
+                        <i class="fa-solid fa-brain text-4xl text-[#ef4444] animate-pulse"></i>
+                    </div>
+                    <div id="loading-messages" class="space-y-4">
+                        <!-- Loading messages will appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部提示 -->
+            <p class="text-center text-sm text-slate-400 mt-8">
+                <i class="fa-solid fa-shield-halved mr-2"></i>
+                您的答案将被加密存储，仅用于生成专属诊断报告
+            </p>
+
+            <!-- 跳过按钮 -->
+            <div id="skip-btn-container" class="text-center mt-4">
+                <button onclick="triggerInterceptModal()"
+                    class="text-slate-400 hover:text-[#ef4444] text-sm underline underline-offset-4 transition-colors">
+                    <i class="fa-solid fa-forward mr-1"></i>不耐烦答？直接查看初步模拟报告
+                </button>
+            </div>
+
+            <!-- 结果展示容器 (默认隐藏) -->
+            <div id="result-container" class="hidden space-y-8">
+
+                <!-- 画像卡片 -->
+                <div class="glass-card rounded-3xl p-8 text-center">
+                    <div
+                        class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-[#D4AF37] to-[#f3d56d] rounded-full mb-4 shadow-lg">
+                        <i class="fa-solid fa-user-tie text-3xl text-white"></i>
+                    </div>
+                    <h2 id="persona-title" class="text-3xl font-bold text-slate-900 mb-2">交易小白·潜力股</h2>
+                    <p id="persona-subtitle" class="text-slate-600">您的交易基因画像</p>
+                </div>
+
+                <!-- 雷达图容器 -->
+                <div class="glass-card rounded-3xl p-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-radar text-[#D4AF37]"></i>
+                        五维能力模型
+                    </h3>
+
+                    <!-- 简版警告 (默认隐藏) -->
+                    <div id="incomplete-warning" class="hidden bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-triangle-exclamation text-red-500 text-xl mt-0.5"></i>
+                            <div>
+                                <p class="text-red-600 font-bold text-sm mb-1">简版报告 - 数据不完整</p>
+                                <p class="text-slate-600 text-xs">您未完成深度心理测评，雷达图数据为初始状态。建议重新测评以获取完整分析。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 雷达图容器 (可锁定) -->
+                    <div id="radar-container" class="relative">
+                        <div id="radar-chart" style="width: 100%; height: 400px;"></div>
+
+                        <!-- 锁定覆盖层 (默认隐藏) -->
+                        <div id="radar-lock-overlay" class="hidden absolute inset-0 flex items-center justify-center"
+                            style="pointer-events: none;">
+                            <div class="text-center">
+                                <div
+                                    class="w-24 h-24 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm border-2 border-red-500/50">
+                                    <i class="fa-solid fa-lock text-5xl text-red-400"></i>
+                                </div>
+                                <p class="text-red-400 font-bold text-lg">待解锁</p>
+                                <p class="text-slate-500 text-sm mt-1">完成深度测评解锁完整数据</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 分数显示 -->
+                    <div class="grid grid-cols-5 gap-2 mt-6 text-center text-sm">
+                        <div>
+                            <span class="font-bold text-red-500 text-xl" id="score-R">0</span>
+                            <br><span class="text-slate-500">风险(R)</span>
+                        </div>
+                        <div>
+                            <span class="font-bold text-blue-500 text-xl" id="score-E">0</span>
+                            <br><span class="text-slate-500">执行(E)</span>
+                        </div>
+                        <div>
+                            <span class="font-bold text-green-500 text-xl" id="score-L">0</span>
+                            <br><span class="text-slate-500">逻辑(L)</span>
+                        </div>
+                        <div>
+                            <span class="font-bold text-amber-500 text-xl" id="score-F">0</span>
+                            <br><span class="text-slate-500">专注(F)</span>
+                        </div>
+                        <div>
+                            <span class="font-bold text-orange-500 text-xl" id="score-A">0</span>
+                            <br><span class="text-slate-500">心态(A)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI 深度诊断 -->
+                <div id="ai-diagnosis" class="glass-card rounded-3xl p-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-robot text-[#D4AF37]"></i>
+                        AI 深度诊断
+                    </h3>
+                    <div id="ai-diagnosis-content" class="text-slate-700 leading-relaxed space-y-3">
+                        <p class="typing-cursor">正在连接德湃 AI 诊断引擎...</p>
+                    </div>
+                </div>
+
+                <!-- 系统致命漏洞 -->
+                <div id="critical-vulnerabilities" class="glass-card rounded-3xl p-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-red-500"></i>
+                        系统致命漏洞
+                    </h3>
+                    <div id="vulnerabilities-content" class="space-y-3">
+                        <!-- 动态填充 -->
+                    </div>
+                </div>
+
+                <!-- 优化路径 -->
+                <div id="optimization-roadmap" class="glass-card rounded-3xl p-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-route text-[#D4AF37]"></i>
+                        系统优化路径
+                    </h3>
+                    <div class="space-y-4">
+                        <!-- 第一步 -->
+                        <div class="flex items-start gap-4 p-4 bg-slate-50 rounded-xl border border-[#D4AF37]/20">
+                            <div
+                                class="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-[#D4AF37] to-[#f3d56d] rounded-full flex items-center justify-center font-bold text-white shadow-lg">
+                                1
+                            </div>
+                            <div>
+                                <h4 class="text-slate-900 font-bold mb-1">认知重塑</h4>
+                                <p class="text-slate-600 text-sm">建立正确的订单流思维框架，理解市场微观结构</p>
+                            </div>
+                        </div>
+                        <!-- 第二步 -->
+                        <div class="flex items-start gap-4 p-4 bg-slate-50 rounded-xl border border-[#D4AF37]/20">
+                            <div
+                                class="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-[#D4AF37] to-[#f3d56d] rounded-full flex items-center justify-center font-bold text-white shadow-lg">
+                                2
+                            </div>
+                            <div>
+                                <h4 class="text-slate-900 font-bold mb-1">行为固化</h4>
+                                <p class="text-slate-600 text-sm">通过模拟盘训练，将策略转化为肌肉记忆</p>
+                            </div>
+                        </div>
+                        <!-- 第三步 -->
+                        <div class="flex items-start gap-4 p-4 bg-slate-50 rounded-xl border border-[#D4AF37]/20">
+                            <div
+                                class="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-[#D4AF37] to-[#f3d56d] rounded-full flex items-center justify-center font-bold text-white shadow-lg">
+                                3
+                            </div>
+                            <div>
+                                <h4 class="text-slate-900 font-bold mb-1">系统闭环</h4>
+                                <p class="text-slate-600 text-sm">建立完整的交易系统，实现稳定盈利</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 终极拦截模块 -->
+                <div id="final-conversion-bar" class="relative overflow-hidden rounded-3xl"
+                    style="background: linear-gradient(135deg, #b71c1c 0%, #ef4444 100%);">
+                    <!-- 背景装饰 -->
+                    <div class="absolute inset-0 opacity-10">
+                        <div
+                            class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2">
+                        </div>
+                        <div
+                            class="absolute bottom-0 left-0 w-48 h-48 bg-white rounded-full blur-3xl transform -translate-x-1/2 translate-y-1/2">
+                        </div>
+                    </div>
+
+                    <div class="relative p-8 md:p-12 text-center">
+                        <!-- 图标 -->
+                        <div
+                            class="inline-flex items-center justify-center w-20 h-20 bg-white/20 rounded-full mb-6 backdrop-blur-sm">
+                            <i class="fa-solid fa-unlock text-4xl text-white"></i>
+                        </div>
+
+                        <!-- 标题 -->
+                        <h2 class="text-3xl md:text-4xl font-bold text-white mb-3">
+                            添加助理解锁深度诊断报告
+                        </h2>
+
+                        <!-- 副标题 -->
+                        <p class="text-white/90 text-lg mb-6 max-w-2xl mx-auto">
+                            获取完整 PDF 报告 + 针对性优化方案 + 一对一系统诊断
+                        </p>
+
+                        <!-- 特权列表 -->
+                        <div class="grid md:grid-cols-3 gap-4 mb-8 max-w-3xl mx-auto">
+                            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                                <i class="fa-solid fa-file-pdf text-3xl text-white mb-2"></i>
+                                <p class="text-white font-semibold text-sm">完整 PDF 报告</p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                                <i class="fa-solid fa-chart-line text-3xl text-white mb-2"></i>
+                                <p class="text-white font-semibold text-sm">系统优化方案</p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                                <i class="fa-solid fa-user-tie text-3xl text-white mb-2"></i>
+                                <p class="text-white font-semibold text-sm">一对一诊断</p>
+                            </div>
+                        </div>
+
+                        <!-- 大型微信按钮 -->
+                        <a href="https://work.weixin.qq.com/ca/cawcde75d99eb3fce4" target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-3 bg-white hover:bg-gray-100 text-red-600 font-bold px-12 py-5 rounded-2xl text-xl transition-all active:scale-95 shadow-2xl shadow-black/30 mb-6">
+                            <i class="fa-brands fa-weixin text-3xl"></i>
+                            <span>立即添加德湃助理 Sera</span>
+                        </a>
+
+                        <!-- 重新测评按钮 -->
+                        <div class="mt-6">
+                            <button onclick="location.reload()"
+                                class="text-white/70 hover:text-white text-sm font-semibold underline underline-offset-4 transition-colors">
+                                <i class="fa-solid fa-rotate-right mr-2"></i>重新测评
+                            </button>
+                        </div>
+
+                        <!-- 提示文字 -->
+                        <p class="text-white/70 text-sm mt-4">
+                            <i class="fa-solid fa-clock mr-1"></i>
+                            添加后发送"报告"即可获取完整诊断
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ============== 全局状态 ==============
+        let questions = [];
+        let currentIndex = 0;
+        let answers = [];
+        let scores = { R: 0, E: 0, L: 0, F: 0 };
+        let isTransitioning = false;
+        let personalInfo = { name: '', wechat: '' };
+
+        // ============== DOM 元素 ==============
+        const questionCard = document.getElementById('question-card');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const currentNum = document.getElementById('current-num');
+        const totalNum = document.getElementById('total-num');
+        const progressBar = document.getElementById('progress-bar');
+        const dimensionTag = document.getElementById('dimension-tag');
+        const loadingContainer = document.getElementById('loading-container');
+        const loadingMessages = document.getElementById('loading-messages');
+
+        // ============== 维度映射 ==============
+        const dimensionLabels = {
+            'R': { name: '风险耐受度 (R)', class: 'dim-R' },
+            'E': { name: '执行力 (E)', class: 'dim-E' },
+            'L': { name: '逻辑深度 (L)', class: 'dim-L' },
+            'F': { name: '专注力与反思 (F)', class: 'dim-F' }
+        };
+
+        // ============== 前置必答题库（画像扫描）==============
+        let profileAnswers = {}; // 存储前置题答案
+
+        const questionsData = [
+            // 前置题 P1-P5（不计入 R/E/L/F 分值）
+            {
+                "id": "P1", "dimension": "PROFILE", "section": "客户画像扫描",
+                "text": "您目前主要的实战品种是？",
+                "options": [
+                    { "label": "A", "text": "A股/国内期货", "profile": { "variety": "国内市场", "tag": "稳健" } },
+                    { "label": "B", "text": "黄金/货币对MT4/5", "profile": { "variety": "高波动", "tag": "MT4" } },
+                    { "label": "C", "text": "港美股及外盘期货(NQ/ES/GC)", "profile": { "variety": "订单流核心", "tag": "外盘" } },
+                    { "label": "D", "text": "加密货币", "profile": { "variety": "高风险", "tag": "BTC" } }
+                ]
+            },
+            {
+                "id": "P2", "dimension": "PROFILE", "section": "客户画像扫描",
+                "text": "您目前投入交易的本金规模？",
+                "options": [
+                    { "label": "A", "text": "$10,000 以下", "profile": { "capital": "A", "level": "潜力" } },
+                    { "label": "B", "text": "$10,000 - $50,000", "profile": { "capital": "B", "level": "进阶" } },
+                    { "label": "C", "text": "$50,000 - $200,000", "profile": { "capital": "C", "level": "高价值" } },
+                    { "label": "D", "text": "$200,000 以上", "profile": { "capital": "D", "level": "机构合作" } }
+                ]
+            },
+            {
+                "id": "P3", "dimension": "PROFILE", "section": "客户画像扫描",
+                "text": "过去一年的综合交易结果是？",
+                "options": [
+                    { "label": "A", "text": "稳定获利", "profile": { "profitStatus": "A", "need": "高级工具优化" } },
+                    { "label": "B", "text": "基本持平不赚不亏", "profile": { "profitStatus": "B", "need": "闭环搭建" } },
+                    { "label": "C", "text": "持续回撤", "profile": { "profitStatus": "C", "need": "系统漏洞修复" } },
+                    { "label": "D", "text": "刚入场/模拟阶段", "profile": { "profitStatus": "D", "need": "零基础入门" } }
+                ]
+            },
+            {
+                "id": "P4", "dimension": "PROFILE", "section": "客户画像扫描",
+                "text": "您对'订单流(Order Flow)'的了解程度？",
+                "options": [
+                    { "label": "A", "text": "深度应用（足迹图、失衡、流动性）", "profile": { "orderFlowLevel": "A", "cognition": "高级" } },
+                    { "label": "B", "text": "听过，但不知如何结合实战", "profile": { "orderFlowLevel": "B", "cognition": "培训刚需" } },
+                    { "label": "C", "text": "认为是某种指标", "profile": { "orderFlowLevel": "C", "cognition": "认知矫正" } },
+                    { "label": "D", "text": "完全没了解过", "profile": { "orderFlowLevel": "D", "cognition": "纯净小白" } }
+                ]
+            },
+            {
+                "id": "P5", "dimension": "PROFILE", "section": "客户画像扫描",
+                "text": "您目前是否有明确、可重复的交易逻辑系统？",
+                "options": [
+                    { "label": "A", "text": "有成熟系统且严格执行", "profile": { "systemState": "A", "maturity": "成熟" } },
+                    { "label": "B", "text": "有逻辑但执行经常变形", "profile": { "systemState": "B", "maturity": "半系统化" } },
+                    { "label": "C", "text": "靠盘感和消息交易", "profile": { "systemState": "C", "maturity": "无系统" } },
+                    { "label": "D", "text": "正在寻找适合自己的系统", "profile": { "systemState": "D", "maturity": "探索期" } }
+                ]
+            },
+            // 原有的 20 道深度题
+            {
+                "id": 1, "dimension": "R", "section": "风险耐受度 (Risk-R)",
+                "text": "你的账户在单日内出现多大比例的回撤会让你感到明显焦虑？",
+                "options": [
+                    { "label": "A", "text": "1%-2%", "scores": { "R": 5 } },
+                    { "label": "B", "text": "5%左右", "scores": { "R": 3 } },
+                    { "label": "C", "text": "10%以上", "scores": { "R": 1 } },
+                    { "label": "D", "text": "只要没爆仓就没感觉", "scores": { "R": 0 }, "tag": "赌徒倾向" }
+                ]
+            },
+            {
+                "id": 2, "dimension": "R", "section": "风险耐受度 (Risk-R)",
+                "text": "当你在做一个高杠杆品种（如纳指或加密币）时，你更倾向于：",
+                "options": [
+                    { "label": "A", "text": "轻仓位，宽止损", "scores": { "R": 4 } },
+                    { "label": "B", "text": "重仓位，极小止损，追求爆发", "scores": { "R": 2, "L": 3 } },
+                    { "label": "C", "text": "满仓进出，不设止损", "scores": { "R": -5 } }
+                ]
+            },
+            {
+                "id": 3, "dimension": "R", "section": "风险耐受度 (Risk-R)",
+                "text": "如果市场出现极端行情导致跳空跳过你的止损位，你会：",
+                "options": [
+                    { "label": "A", "text": "立即手动平仓，接受超额亏损", "scores": { "R": 5, "E": 5 } },
+                    { "label": "B", "text": "锁仓，等待行情反转", "scores": { "R": 1 } },
+                    { "label": "C", "text": "装死，不看盘了", "scores": { "R": 0 } }
+                ]
+            },
+            {
+                "id": 4, "dimension": "R", "section": "风险耐受度 (Risk-R)",
+                "text": "你目前的备用金（非交易资金）可以支撑你多久的无收入生活？",
+                "options": [
+                    { "label": "A", "text": "12个月以上", "scores": { "R": 5 } },
+                    { "label": "B", "text": "3-6个月", "scores": { "R": 3 } },
+                    { "label": "C", "text": "基本全在股市/币圈里了", "scores": { "R": 0 } }
+                ]
+            },
+            {
+                "id": 5, "dimension": "R", "section": "风险耐受度 (Risk-R)",
+                "text": "对于盈利，你的心理预期是：",
+                "options": [
+                    { "label": "A", "text": "每天稳健复利", "scores": { "R": 5 } },
+                    { "label": "B", "text": "偶尔暴利，大赚小赔", "scores": { "R": 3 } },
+                    { "label": "C", "text": "一夜翻倍", "scores": { "R": 0 } }
+                ]
+            },
+            {
+                "id": 6, "dimension": "E", "section": "执行力 (Execution-E)",
+                "text": "在过去一个月的交易中，你是否有过由于\"不甘心\"而撤销止损的行为？",
+                "options": [
+                    { "label": "A", "text": "从来没有", "scores": { "E": 5 } },
+                    { "label": "B", "text": "1-2次", "scores": { "E": 2 } },
+                    { "label": "C", "text": "经常这样做", "scores": { "E": -5 } }
+                ]
+            },
+            {
+                "id": 7, "dimension": "E", "section": "执行力 (Execution-E)",
+                "text": "当你的系统没有给出入场信号，但盘面波动剧烈时，你会：",
+                "options": [
+                    { "label": "A", "text": "坚决观望，不符合逻辑不入场", "scores": { "E": 5 } },
+                    { "label": "B", "text": "忍不住轻仓试一下", "scores": { "E": 1 } },
+                    { "label": "C", "text": "追进去，怕错过大行情", "scores": { "E": -2 } }
+                ]
+            },
+            {
+                "id": 8, "dimension": "E", "section": "执行力 (Execution-E)",
+                "text": "你是否能做到在每笔交易前都写好确定的出场计划？",
+                "options": [
+                    { "label": "A", "text": "每单必写", "scores": { "E": 5 } },
+                    { "label": "B", "text": "脑子里有大概位置", "scores": { "E": 2 } },
+                    { "label": "C", "text": "走一步看一步", "scores": { "E": 0 } }
+                ]
+            },
+            {
+                "id": 9, "dimension": "E", "section": "执行力 (Execution-E)",
+                "text": "如果你连续止损三次，当第四次信号出现时，你的动作是：",
+                "options": [
+                    { "label": "A", "text": "严格按信号执行", "scores": { "E": 5 } },
+                    { "label": "B", "text": "犹豫，错失最佳入场位", "scores": { "E": 1 } },
+                    { "label": "C", "text": "放弃该信号，开始怀疑系统", "scores": { "E": 0 } }
+                ]
+            },
+            {
+                "id": 10, "dimension": "E", "section": "执行力 (Execution-E)",
+                "text": "当盈利达到目标位，但行情看起来还在涨，你会：",
+                "options": [
+                    { "label": "A", "text": "严格执行止盈，落袋为安", "scores": { "E": 5 } },
+                    { "label": "B", "text": "撤掉止盈，试图贪更多", "scores": { "E": -3 } },
+                    { "label": "C", "text": "平掉一半，移动止损保利润", "scores": { "E": 4 } }
+                ]
+            },
+            {
+                "id": 11, "dimension": "L", "section": "逻辑深度 (Logic-L)",
+                "text": "你认为价格变动的根本驱动力是什么？",
+                "options": [
+                    { "label": "A", "text": "指标（如MACD）的金叉死叉", "scores": { "L": 1 } },
+                    { "label": "B", "text": "市场消息面和政策面", "scores": { "L": 2 } },
+                    { "label": "C", "text": "主动买盘与被动卖盘的订单流失衡", "scores": { "L": 5 } }
+                ]
+            },
+            {
+                "id": 12, "dimension": "L", "section": "逻辑深度 (Logic-L)",
+                "text": "看到一个巨大的成交量异常增加，你的理解是：",
+                "options": [
+                    { "label": "A", "text": "只是人多，行情要启动了", "scores": { "L": 1 } },
+                    { "label": "B", "text": "可能是机构在对倒或流动性陷阱", "scores": { "L": 5 } },
+                    { "label": "C", "text": "没感觉，量能不重要", "scores": { "L": 0 } }
+                ]
+            },
+            {
+                "id": 13, "dimension": "L", "section": "逻辑深度 (Logic-L)",
+                "text": "当价格在一个关键支撑位停滞不前时，你通过订单流观察到：",
+                "options": [
+                    { "label": "A", "text": "这里有大额被动买单正在拦截", "scores": { "L": 5 } },
+                    { "label": "B", "text": "这里没人卖了", "scores": { "L": 2 } },
+                    { "label": "C", "text": "不知道怎么观察盘口", "scores": { "L": 0 } }
+                ]
+            },
+            {
+                "id": 14, "dimension": "L", "section": "逻辑深度 (Logic-L)",
+                "text": "你如何理解\"流动性\"这个概念？",
+                "options": [
+                    { "label": "A", "text": "成交量很大就是流动性好", "scores": { "L": 2 } },
+                    { "label": "B", "text": "能够让你在不显著改变价格的情况下入场的单量", "scores": { "L": 5 } },
+                    { "label": "C", "text": "钱多就是流动性", "scores": { "L": 1 } }
+                ]
+            },
+            {
+                "id": 15, "dimension": "L", "section": "逻辑深度 (Logic-L)",
+                "text": "在德湃学习订单流，你最看重哪一点？",
+                "options": [
+                    { "label": "A", "text": "能够看到\"机构的足迹\"而不只是K线", "scores": { "L": 5 } },
+                    { "label": "B", "text": "能够获得一个高胜率的EA", "scores": { "L": 1 } },
+                    { "label": "C", "text": "能够预测未来的价格", "scores": { "L": 2 } }
+                ]
+            },
+            {
+                "id": 16, "dimension": "F", "section": "专注力与反思 (Focus-F)",
+                "text": "你是否有每天记录《交易日志》并复盘足迹图的习惯？",
+                "options": [
+                    { "label": "A", "text": "坚持半年以上", "scores": { "F": 5 } },
+                    { "label": "B", "text": "断断续续，偶尔做", "scores": { "F": 2 } },
+                    { "label": "C", "text": "从来不记", "scores": { "F": 0 } }
+                ]
+            },
+            {
+                "id": 17, "dimension": "F", "section": "专注力与反思 (Focus-F)",
+                "text": "在复盘时，你花时间最多的是：",
+                "options": [
+                    { "label": "A", "text": "检查自己的入场是否符合逻辑", "scores": { "F": 5 } },
+                    { "label": "B", "text": "计算今天亏了或赚了多少钱", "scores": { "F": 0 } },
+                    { "label": "C", "text": "寻找下一个牛股/品种", "scores": { "F": 2 } }
+                ]
+            },
+            {
+                "id": 18, "dimension": "F", "section": "专注力与反思 (Focus-F)",
+                "text": "你能在不看手机、不切换屏幕的情况下，盯着动态盘口多久？",
+                "options": [
+                    { "label": "A", "text": "2小时以上", "scores": { "F": 5 } },
+                    { "label": "B", "text": "30分钟就想刷朋友圈", "scores": { "F": 1 } },
+                    { "label": "C", "text": "没盯着看，挂单就不管了", "scores": { "F": 0 } }
+                ]
+            },
+            {
+                "id": 19, "dimension": "F", "section": "专注力与反思 (Focus-F)",
+                "text": "当你的策略失效一段时间，你的第一反应是：",
+                "options": [
+                    { "label": "A", "text": "回测历史数据，寻找市场环境的变化点", "scores": { "F": 5, "L": 3 } },
+                    { "label": "B", "text": "上网寻找新的大师或系统", "scores": { "F": 0 } },
+                    { "label": "C", "text": "觉得庄家在针对我", "scores": { "F": -2 } }
+                ]
+            },
+            {
+                "id": 20, "dimension": "F", "section": "专注力与反思 (Focus-F)",
+                "text": "你愿意为了掌握订单流这门技术，投入多长时间的模拟盘练习？",
+                "options": [
+                    { "label": "A", "text": "直到胜率和执行力达标（3个月以上）", "scores": { "F": 5 } },
+                    { "label": "B", "text": "1个月左右，想赶紧实盘", "scores": { "F": 2 } },
+                    { "label": "C", "text": "1周，直接进场开干", "scores": { "F": 0 } }
+                ]
+            }
+        ];
+
+        // ============== 2. 修正后的初始化与计算逻辑 ==============
+
+        async function loadQuestions() {
+            // 替换原有的 fetch 逻辑，直接读取常量
+            questions = questionsData;
+            totalNum.textContent = questions.length;
+            renderQuestion(0);
+        }
+
+        // 核心 R-E-L-F 归一化算法 + hookText 引导语
+        function getAssessmentResult() {
+            const normalized = {
+                R: Math.min(100, Math.max(10, (scores.R / 25) * 100)),
+                E: Math.min(100, Math.max(10, (scores.E / 25) * 100)),
+                L: Math.min(100, Math.max(10, (scores.L / 25) * 100)),
+                F: Math.min(100, Math.max(10, (scores.F / 25) * 100))
+            };
+
+            let persona = "交易小白·潜力股";
+            let hookText = "白纸是最好的开始。添加助理获取《避坑指南》，从第一天起就走在正确的路上。";
+
+            if (scores.E < 0) {
+                persona = "交易小白·潜力股";
+                hookText = "纯净无污染萌新！报告内含针对新手的《职业路径图》，帮你避开 90% 的初始陷阱。";
+            } else if (normalized.E >= 80 && normalized.R >= 70) {
+                persona = "无情交易机器";
+                hookText = "近量化级选手！这种 DNA 不操作大资金是行业的损失。添加助理申请德湃实盘考试名额。";
+            } else if (normalized.L >= 80 && normalized.F >= 75) {
+                persona = "交易理论大师";
+                hookText = "理论王者，实战青铜？解锁 PDF 诊断，查看您的'知行合一阻断点'，教你像机器一样扣动扳机。";
+            } else if (normalized.R < 40 && normalized.E >= 80) {
+                persona = "无效努力老黄牛";
+                hookText = "努力且佛系，但账户无反馈？别再做无效复盘了，领取《效率提升指南》识别机构底牌。";
+            } else if (normalized.F >= 85 && normalized.L >= 70) {
+                persona = "多巴胺枪手";
+                hookText = "[紧急预警] 爆仓体质拥有者！在账户归零前，添加助理领取《风控强制止损手册》踩下刹车。";
+            }
+
+            return { persona, hookText, normalized };
+        }
+
+        // ============== 3. 留资闸门弹窗逻辑 (Task 3.2) ==============
+
+        function showCompletionMessage() {
+            // 这里的 hookText 是从上面那个函数传出来的
+            const { persona, hookText, normalized } = getAssessmentResult();
+
+            loadingContainer.innerHTML = `
+        <div class="fade-up text-center">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-red-500 rounded-full mb-6 shadow-lg shadow-red-200">
+                <i class="fa-solid fa-check text-4xl text-white"></i>
+            </div>
+            
+            <h3 class="text-3xl font-bold text-slate-900 mb-2">评估报告已生成</h3>
+            <p class="text-slate-500 mb-6">您的交易员画像：<span class="text-[#ef4444] font-bold">${persona}</span></p>
+
+            <div class="glass-card rounded-2xl p-6 mb-8 border border-slate-100 shadow-inner">
+                <div id="preview-radar" style="width: 100%; height: 260px;"></div>
+                
+                <!-- 各项得分标注 -->
+                <div class="grid grid-cols-5 gap-1 mt-2 text-center text-[10px] sm:text-xs">
+                    <div><span class="font-bold text-red-500">${Math.round(normalized.R)}</span><br><span class="text-slate-400">风险(R)</span></div>
+                    <div><span class="font-bold text-blue-500">${Math.round(normalized.E)}</span><br><span class="text-slate-400">执行(E)</span></div>
+                    <div><span class="font-bold text-green-500">${Math.round(normalized.L)}</span><br><span class="text-slate-400">逻辑(L)</span></div>
+                    <div><span class="font-bold text-amber-500">${Math.round(normalized.F)}</span><br><span class="text-slate-400">专注(F)</span></div>
+                    <div><span class="font-bold text-amber-600">${Math.round((normalized.R + normalized.E) / 2)}</span><br><span class="text-slate-400">心态(A)</span></div>
+                </div>
+            </div>
+
+            <div class="glass-card border border-red-100 rounded-2xl p-6 shadow-xl">
+                <h4 class="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-[#D4AF37]"></i>解锁深度诊断与交易系统优化
+                </h4>
+                <ul class="text-sm text-slate-500 mb-5 space-y-2 text-left">
+                    <li class="flex items-start gap-2"><i class="fa-solid fa-check text-green-500 mt-0.5"></i>针对您画像的深度行为分析</li>
+                    <li class="flex items-start gap-2"><i class="fa-solid fa-check text-green-500 mt-0.5"></i>专属交易系统优化建议</li>
+                    <li class="flex items-start gap-2"><i class="fa-solid fa-check text-green-500 mt-0.5"></i>完整 PDF 诊断报告</li>
+                </ul>
+                
+                <a href="https://work.weixin.qq.com/ca/cawcde75d99eb3fce4" target="_blank" rel="noopener noreferrer" class="block w-full bg-[#ef4444] hover:bg-[#b71c1c] text-white font-bold py-4 rounded-xl shadow-lg shadow-red-500/30 transition-all active:scale-95 text-center">
+                    <i class="fa-brands fa-weixin mr-2"></i>添加德湃助理解锁完整报告
+                </a>
+                <p class="text-[10px] text-slate-400 mt-3 text-center">添加后发送"报告"即可获取 PDF 诊断 + 进阶交易系统优化建议</p>
+            </div>
+        </div>
+    `;
+
+            // 渲染雷达图
+            setTimeout(() => {
+                renderRadarChart(normalized);
+            }, 100);
+
+            // 保存结果到 localStorage（用于 result.html 读取）
+            const resultData = {
+                scores: scores,
+                normalized: normalized,
+                persona: persona,
+                hookText: hookText,
+                name: personalInfo.name,
+                wechat: personalInfo.wechat,
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem('traderDNA_result', JSON.stringify(resultData));
+
+            // 提交到后端（静默失败，不阻塞用户体验）
+            submitToBackend(personalInfo.wechat, persona, normalized);
+        }
+
+        // ============== 提交数据到 Supabase Edge Function（Requirements: 1.5）==============
+        async function submitToBackend(wechat, persona, normalized, radarChart = null) {
+            // 从 config.js 读取 API 端点（Requirements: 1.2, 6.1）
+            const API_URL = APP_CONFIG.apiEndpoint;
+
+            // 获取雷达图 Base64 图片
+            let radarImage = null;
+            if (radarChart) {
+                try {
+                    radarImage = radarChart.getDataURL({
+                        type: 'png',
+                        pixelRatio: 2,
+                        backgroundColor: '#0a0c10'
+                    });
+                } catch (e) {
+                    console.log('雷达图导出失败:', e);
+                }
+            }
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': APP_CONFIG.supabaseAnonKey,
+                        'Authorization': 'Bearer ' + APP_CONFIG.supabaseAnonKey
+                    },
+                    body: JSON.stringify({
+                        name: personalInfo.name,
+                        wechat: wechat,
+                        scores: {
+                            R: Math.round(normalized.R),
+                            E: Math.round(normalized.E),
+                            L: Math.round(normalized.L),
+                            F: Math.round(normalized.F),
+                            A: Math.round((normalized.R + normalized.E) / 2)
+                        },
+                        persona: persona,
+                        radarImage: radarImage
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    console.log('✅ 数据已提交到后端，报告生成中');
+                    console.log('Report ID:', result.reportId);
+                    localStorage.setItem('traderDNA_reportId', result.reportId);
+                }
+                return result;
+            } catch (error) {
+                console.log('⚠️ 后端暂不可用，数据已保存到 localStorage');
+                return null;
+            }
+        }
+
+        // 全局变量存储雷达图实例
+        let radarChartInstance = null;
+
+        function finalSubmit(persona) {
+            const { normalized } = getAssessmentResult();
+
+            // 存储到 localStorage（用于 result.html 读取）
+            const resultData = {
+                scores: scores,
+                normalized: normalized,
+                persona: persona,
+                name: personalInfo.name,
+                wechat: personalInfo.wechat,
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem('traderDNA_result', JSON.stringify(resultData));
+
+            // 尝试提交到后端（静默失败）
+            submitToBackend(personalInfo.wechat, persona, normalized);
+
+            // 跳转到结果页面
+            window.location.href = 'result.html';
+        }
+
+        // ============== 渲染题目 ==============
+        function renderQuestion(index) {
+            if (index >= questions.length) {
+                showLoadingAnimation();
+                return;
+            }
+
+            const q = questions[index];
+
+            // 更新进度
+            currentNum.textContent = index + 1;
+            const progress = ((index + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // 更新维度标签 + 控制跳过按钮显示
+            const skipBtnContainer = document.getElementById('skip-btn-container');
+
+            if (q.dimension === 'PROFILE') {
+                // 前5题：画像扫描阶段，使用德湃金配色
+                dimensionTag.textContent = '交易基因扫描';
+                dimensionTag.className = 'text-xs font-bold px-3 py-1 rounded-full bg-[#fef9e7] text-[#D4AF37] border border-[#D4AF37]/30';
+                // 前5题进度条使用金色
+                progressBar.style.background = 'linear-gradient(90deg, #D4AF37, #f3d56d)';
+                // 隐藏跳过按钮（前置题必答）
+                if (skipBtnContainer) skipBtnContainer.style.display = 'none';
+            } else {
+                // 后20题：深度测评，使用机构红配色
+                const dimInfo = dimensionLabels[q.dimension];
+                dimensionTag.textContent = dimInfo.name;
+                dimensionTag.className = `text-xs font-bold px-3 py-1 rounded-full ${dimInfo.class}`;
+                // 后20题进度条恢复为红色
+                progressBar.style.background = 'linear-gradient(90deg, var(--depai-red), #f87171)';
+                // 显示跳过按钮（深度题可跳过）
+                if (skipBtnContainer) skipBtnContainer.style.display = 'block';
+            }
+
+            // 更新题目文本
+            questionText.textContent = q.text;
+
+            // 清空并渲染选项
+            optionsContainer.innerHTML = '';
+            q.options.forEach((opt, optIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-5 rounded-2xl flex items-start gap-4 group';
+                btn.innerHTML = `
+                    <span class="option-label flex-shrink-0 w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-500 group-hover:bg-[#ef4444] group-hover:text-white transition-all">
+                        ${opt.label}
+                    </span>
+                    <span class="text-lg text-slate-700 pt-1.5 leading-relaxed">${opt.text}</span>
+                `;
+                btn.addEventListener('click', () => handleOptionClick(optIndex, btn));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // ============== 处理选项点击 ==============
+        function handleOptionClick(optIndex, btnElement) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+
+            const q = questions[currentIndex];
+            const selectedOption = q.options[optIndex];
+
+            // 保存前置题答案到 profileAnswers
+            if (q.dimension === 'PROFILE' && selectedOption.profile) {
+                Object.assign(profileAnswers, selectedOption.profile);
+
+                // 完成第5题后保存数据
+                if (currentIndex === 4) {
+                    localStorage.setItem('traderDNA_profile', JSON.stringify(profileAnswers));
+                }
+            }
+
+            // 累加维度分数（仅针对深度题）
+            if (selectedOption.scores) {
+                Object.keys(selectedOption.scores).forEach(dim => {
+                    scores[dim] += selectedOption.scores[dim];
+                });
+            }
+
+            // 添加选中动效
+            btnElement.classList.add('option-selected');
+
+            // 禁用其他选项
+            const allBtns = optionsContainer.querySelectorAll('.option-btn');
+            allBtns.forEach(btn => {
+                btn.style.pointerEvents = 'none';
+            });
+
+            // 300ms 延迟后跳转下一题
+            setTimeout(() => {
+                // 滑出动画
+                questionCard.classList.add('slide-out-left');
+
+                setTimeout(() => {
+                    currentIndex++;
+                    questionCard.classList.remove('slide-out-left');
+
+                    if (currentIndex < questions.length) {
+                        // 滑入动画
+                        questionCard.classList.add('slide-in-right');
+                        renderQuestion(currentIndex);
+
+                        setTimeout(() => {
+                            questionCard.classList.remove('slide-in-right');
+                            isTransitioning = false;
+                        }, 350);
+                    } else {
+                        showLoadingAnimation();
+                    }
+                }, 150);
+            }, 50);
+        }
+
+        // ============== 显示 Loading 动画 ==============
+        function showLoadingAnimation() {
+            questionCard.classList.add('hidden');
+            loadingContainer.classList.remove('hidden');
+            loadingContainer.classList.add('fade-up');
+
+            const messages = [
+                { text: '正在检索 L2 订单流数据...', delay: 0 },
+                { text: '分析风险耐受度维度 (R)...', delay: 500 },
+                { text: '评估执行力与决策偏差 (E)...', delay: 1000 },
+                { text: '解析逻辑深度与市场认知 (L)...', delay: 1500 },
+                { text: '正在建立性格建模...', delay: 2500 },
+                { text: '生成专属诊断报告...', delay: 3500 }
+            ];
+
+            messages.forEach((msg, i) => {
+                setTimeout(() => {
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = 'flex items-center justify-center gap-3 fade-up';
+                    msgDiv.innerHTML = `
+                        <span class="flex gap-1">
+                            <span class="loading-dot w-2 h-2 bg-[#ef4444] rounded-full"></span>
+                            <span class="loading-dot w-2 h-2 bg-[#ef4444] rounded-full"></span>
+                            <span class="loading-dot w-2 h-2 bg-[#ef4444] rounded-full"></span>
+                        </span>
+                        <span class="text-lg font-medium text-slate-700">${msg.text}</span>
+                    `;
+                    loadingMessages.appendChild(msgDiv);
+                }, msg.delay);
+            });
+
+            // 完成后显示结果
+            setTimeout(() => {
+                showCompletionMessage();
+            }, 6500);
+        }
+
+        // 提交数据处理
+        function submitLead(persona, normalized) {
+            const wechat = document.getElementById('wechat-id').value;
+            if (!wechat || wechat.length < 2) {
+                alert('请输入有效的微信号');
+                return;
+            }
+
+            // [Task 3.3] 模拟发送数据到后端
+            console.log("--- 提交流水数据 ---");
+            console.log("微信号:", wechat);
+            console.log("判定画像:", persona);
+            console.log("归一化分值:", normalized);
+            console.log("原始分值:", scores);
+
+            // 保存诊断结果供 result.html 读取
+            const resultData = {
+                scores: scores,            // 原始分
+                normalized: normalized,    // 归一化分
+                persona: persona,          // 画像名称
+                wechat: wechat             // 用户微信号
+            };
+            localStorage.setItem('traderDNA_result', JSON.stringify(resultData));
+
+            // 模拟 API 延迟后跳转
+            const btn = document.querySelector('button[onclick^="submitLead"]');
+            const originalText = btn.innerText;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> 正在生成报告...';
+
+            setTimeout(() => {
+                alert('数据已提交！正在生成可视化雷达图诊断页...');
+                window.location.href = 'result.html';
+            }, 1000);
+        }
+        // ============== 神经网络背景逻辑 ==============
+        const canvas = document.getElementById('plexus-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null };
+
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+        window.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+
+        function initPlexus() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            const count = window.innerWidth < 768 ? 50 : 100;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: (Math.random() - 0.5) * 0.4,
+                    originVx: (Math.random() - 0.5) * 0.4,
+                    originVy: (Math.random() - 0.5) * 0.4
+                });
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (mouse.x !== null) {
+                    const dx = mouse.x - p.x;
+                    const dy = mouse.y - p.y;
+                    const dist = Math.hypot(dx, dy);
+                    const forceRange = 150;
+
+                    if (dist < forceRange) {
+                        const strength = (forceRange - dist) / forceRange;
+                        p.vx += dx * strength * 0.01;
+                        p.vy += dy * strength * 0.01;
+                        const speedLimit = 3;
+                        p.vx = Math.max(Math.min(p.vx, speedLimit), -speedLimit);
+                        p.vy = Math.max(Math.min(p.vy, speedLimit), -speedLimit);
+                    } else {
+                        p.vx += (p.originVx - p.vx) * 0.01;
+                        p.vy += (p.originVy - p.vy) * 0.01;
+                    }
+                } else {
+                    p.vx += (p.originVx - p.vx) * 0.02;
+                    p.vy += (p.originVy - p.vy) * 0.02;
+                }
+
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    const connectionDist = 160;
+                    if (dist < connectionDist) {
+                        let alpha = 0.2 * (1 - dist / connectionDist);
+                        if (mouse.x !== null) {
+                            const mouseDist = Math.hypot(mouse.x - p.x, mouse.y - p.y);
+                            if (mouseDist < 150) alpha *= 1.5;
+                        }
+                        ctx.strokeStyle = `rgba(239, 68, 68, ${alpha})`;
+                        ctx.lineWidth = 0.6;
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(render);
+        }
+
+        // ============== 初始化 ==============
+        window.addEventListener('resize', initPlexus);
+        initPlexus();
+        render();
+        
+        // 加载个人信息
+        const storedPersonalInfo = localStorage.getItem('traderDNA_personalInfo');
+        if (storedPersonalInfo) {
+            personalInfo = JSON.parse(storedPersonalInfo);
+        } else {
+            // 如果没有个人信息，重定向到个人信息页面
+            window.location.href = 'personal-info.html';
+        }
+        
+        loadQuestions();
+
+        // ============== 拦截弹窗逻辑 ==============
+        function triggerInterceptModal() {
+            // 点击"不耐烦答"按钮后，触发拦截弹窗
+            // 保存前置题数据（如果还没保存）
+            if (Object.keys(profileAnswers).length > 0) {
+                localStorage.setItem('traderDNA_profile', JSON.stringify(profileAnswers));
+            }
+            showInterceptModal();
+        }
+
+        function showInterceptModal() {
+            const modal = document.getElementById('intercept-modal');
+            modal.classList.remove('hidden');
+        }
+
+        function continueDeepTest() {
+            // 继续深度测评 - 关闭弹窗即可
+            const modal = document.getElementById('intercept-modal');
+            modal.classList.add('hidden');
+        }
+
+        function skipToSimpleReport() {
+            // 跳过深度测评，直接查看简版报告
+            const modal = document.getElementById('intercept-modal');
+            modal.classList.add('hidden');
+
+            // 标记为简版报告（不完整）
+            localStorage.setItem('traderDNA_isFullReport', 'false');
+            localStorage.setItem('traderDNA_profile', JSON.stringify(profileAnswers));
+
+            // 设置所有 R-E-L-F 分值为 0（未测试）
+            scores = { R: 0, E: 0, L: 0, F: 0 };
+
+            // 直接进入 loading 动画
+            questionCard.classList.add('hidden');
+            showLoadingAnimation();
+        }
+
+        // ============== 跳过答题直接查看结果 ==============
+        function skipToResult() {
+            // 隐藏跳过按钮
+            const skipBtn = document.getElementById('skip-btn-container');
+            if (skipBtn) skipBtn.style.display = 'none';
+
+            // 直接调用 loading 动画和结果展示
+            showLoadingAnimation();
+        }
+
+        // 独立的红金配色雷达图渲染函数
+        function renderRadarChart(normalized) {
+            const chartDom = document.getElementById('preview-radar');
+            if (!chartDom) return;
+
+            const myChart = echarts.init(chartDom);
+            myChart.setOption({
+                // 在 renderRadarChart 函数内的 myChart.setOption 中添加
+                tooltip: {
+                    show: true,
+                    trigger: 'item', // 触发类型为项触发，鼠标移入雷达图区域即可显示
+                    backgroundColor: 'rgba(255, 255, 255, 0.9)', // 提示框背景色
+                    borderColor: '#D4AF37', // 边框颜色（德湃金）
+                    borderWidth: 1,
+                    textStyle: {
+                        color: '#64748b',
+                        fontSize: 12
+                    },
+                    // 格式化提示框内容，使其只显示当前触点对应的维度和分数
+                    formatter: function (params) {
+                        let indicators = [
+                            '风险管理 (R)',
+                            '执行纪律 (E)',
+                            '逻辑深度 (L)',
+                            '专注反思 (F)',
+                            '心态韧性 (A)'
+                        ];
+                        let res = `<div style="font-weight:bold; color:#ef4444; margin-bottom:5px;">${params.name}</div>`;
+                        for (let i = 0; i < indicators.length; i++) {
+                            res += `<div style="display:flex; justify-content:space-between; gap:10px;">
+                        <span>${indicators[i]}:</span>
+                        <span style="font-weight:bold;">${Math.round(params.value[i])}%</span>
+                    </div>`;
+                        }
+                        return res;
+                    }
+                },
+                radar: {
+                    indicator: [
+                        { name: '风险管理 (R)', max: 100 },
+                        { name: '执行纪律 (E)', max: 100 },
+                        { name: '逻辑深度 (L)', max: 100 },
+                        { name: '专注反思 (F)', max: 100 },
+                        { name: '心态韧性 (A)', max: 100 }
+                    ],
+                    shape: 'polygon',
+                    radius: '65%',
+                    axisName: { color: '#64748b', fontWeight: 'bold', fontSize: 11 },
+                    splitLine: { lineStyle: { color: 'rgba(212, 175, 55, 0.2)' } }, // 金色分割线
+                    splitArea: { show: false },
+                    axisLine: { lineStyle: { color: 'rgba(212, 175, 55, 0.2)' } }
+                },
+                series: [{
+                    type: 'radar',
+                    data: [{
+                        value: [normalized.R, normalized.E, normalized.L, normalized.F, (normalized.R + normalized.E) / 2],
+                        name: '能力模型',
+                        symbol: 'circle',
+                        symbolSize: 8,
+                        itemStyle: { color: '#D4AF37' },
+                        lineStyle: { width: 2, color: '#D4AF37' },
+                        areaStyle: {
+                            color: new echarts.graphic.RadialGradient(0.5, 0.5, 1, [
+                                { offset: 0, color: 'rgba(239, 68, 68, 0.2)' },
+                                { offset: 1, color: 'rgba(212, 175, 55, 0.5)' }
+                            ])
+                        }
+                    }]
+                }]
+            });
+        } 
+    </script>
+
+    <!-- 拦截弹窗 -->
+    <div id="intercept-modal" class="fixed inset-0 z-[200] hidden"
+        style="background: rgba(10, 12, 16, 0.9); backdrop-filter: blur(12px);">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="glass-card max-w-lg w-full rounded-3xl p-8 md:p-10 shadow-2xl border-2 border-[#D4AF37]/30"
+                style="background: rgba(255, 255, 255, 0.95);">
+
+                <!-- Icon -->
+                <div class="flex justify-center mb-6">
+                    <div
+                        class="w-20 h-20 rounded-full bg-gradient-to-br from-[#D4AF37] to-[#ef4444] flex items-center justify-center shadow-lg">
+                        <i class="fa-solid fa-chart-line text-white text-3xl"></i>
+                    </div>
+                </div>
+
+                <!-- Title -->
+                <h3 class="text-2xl md:text-3xl font-bold text-slate-900 text-center mb-4">
+                    基础画像已生成
+                </h3>
+
+                <!-- Subtitle -->
+                <p class="text-slate-600 text-center mb-6 leading-relaxed">
+                    您的<span class="text-[#D4AF37] font-bold">客户价值画像</span>已经完成扫描，但缺乏深度心理诊断。
+                </p>
+
+                <!-- Warning Box -->
+                <div class="bg-red-50 border-l-4 border-[#ef4444] p-4 rounded-lg mb-6">
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-triangle-exclamation text-[#ef4444] mt-0.5"></i>
+                        <div class="text-sm text-slate-700">
+                            <p class="font-semibold mb-1">当前状态：雷达图置灰</p>
+                            <p class="text-xs">建议补完 20 道深度测试，解锁 <span class="text-[#ef4444] font-bold">100%
+                                    完整评估报告</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Benefits -->
+                <div class="space-y-3 mb-8">
+                    <div class="flex items-start gap-3 text-sm text-slate-600">
+                        <i class="fa-solid fa-check-circle text-green-500 mt-0.5"></i>
+                        <span>深度 R-E-L-F 心理维度分析</span>
+                    </div>
+                    <div class="flex items-start gap-3 text-sm text-slate-600">
+                        <i class="fa-solid fa-check-circle text-green-500 mt-0.5"></i>
+                        <span>五维能力雷达图可视化</span>
+                    </div>
+                    <div class="flex items-start gap-3 text-sm text-slate-600">
+                        <i class="fa-solid fa-check-circle text-green-500 mt-0.5"></i>
+                        <span>针对性交易系统优化建议</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="continueDeepTest()"
+                        class="bg-[#ef4444] hover:bg-[#b71c1c] text-white font-bold py-4 rounded-xl transition-all active:scale-95 shadow-lg shadow-red-500/30">
+                        <i class="fa-solid fa-arrow-right mr-2"></i>继续深度测评
+                    </button>
+                    <button onclick="skipToSimpleReport()"
+                        class="bg-white border-2 border-slate-200 hover:border-[#D4AF37] text-slate-700 hover:text-[#D4AF37] font-semibold py-4 rounded-xl transition-all active:scale-95">
+                        直接查看简版
+                    </button>
+                </div>
+
+                <!-- Hint -->
+                <p class="text-center text-xs text-slate-400 mt-4">
+                    <i class="fa-solid fa-clock mr-1"></i>深度测评约需 3-5 分钟
+                </p>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

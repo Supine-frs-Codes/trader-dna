@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>德湃交易员 DNA 诊断报告 - {{wechat}}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #0a0c10 0%, #1a1c24 100%);
+            color: #e2e8f0;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .report-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        /* 头部 */
+        .header {
+            text-align: center;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+            padding-bottom: 25px;
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: -1px;
+        }
+
+        .report-title {
+            font-size: 26px;
+            color: #D4AF37;
+            margin-bottom: 8px;
+        }
+
+        .report-subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+        }
+
+        /* 用户信息 */
+        .user-info {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .persona-badge {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 16px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        /* 雷达图区域 */
+        .radar-section {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(212, 175, 55, 0.05);
+            border-radius: 12px;
+            border: 1px dashed rgba(212, 175, 55, 0.3);
+        }
+
+        .radar-image {
+            max-width: 320px;
+            max-height: 320px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .radar-placeholder {
+            width: 280px;
+            height: 280px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 12px;
+        }
+
+        /* 分数展示 */
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+        }
+
+        .score-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #D4AF37;
+        }
+
+        .score-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 3px;
+        }
+
+        /* 诊断内容 */
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            color: #D4AF37;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: "◆";
+            color: #ef4444;
+        }
+
+        .diagnosis-box {
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 3px solid #D4AF37;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            line-height: 1.7;
+            font-size: 13px;
+        }
+
+        .warning-box {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 3px solid #ef4444;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 12px;
+            color: #fca5a5;
+            font-size: 13px;
+        }
+
+        .advice-box {
+            background: rgba(34, 197, 94, 0.1);
+            border-left: 3px solid #22c55e;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 12px;
+            color: #86efac;
+            font-size: 13px;
+        }
+
+        /* 痛点列表 */
+        .pain-list {
+            list-style: none;
+        }
+
+        .pain-list li {
+            padding: 10px 12px;
+            background: rgba(239, 68, 68, 0.05);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid #ef4444;
+            font-size: 12px;
+        }
+
+        /* 销售话术 */
+        .tactics-list {
+            list-style: none;
+        }
+
+        .tactics-list li {
+            padding: 10px 12px;
+            background: rgba(212, 175, 55, 0.05);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid #D4AF37;
+            font-size: 12px;
+        }
+
+        /* CTA */
+        .cta-box {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: white;
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .cta-box h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .cta-box p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 10px;
+        }
+
+        .report-id {
+            font-family: monospace;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 9px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="report-container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">D</div>
+                <div class="logo-text">DELTAPEX TRADING</div>
+            </div>
+            <h1 class="report-title">交易员 DNA 诊断报告</h1>
+            <p class="report-subtitle">Institutional Grade Diagnostic Report</p>
+        </div>
+
+        <!-- 用户信息 -->
+        <div class="user-info">
+            <div>
+                <p style="color: rgba(255,255,255,0.5); font-size: 10px;">被测评者</p>
+                <p style="font-size: 16px; font-weight: bold;">{{wechat}}</p>
+            </div>
+            <div class="persona-badge">{{persona}}</div>
+            <div>
+                <p style="color: rgba(255,255,255,0.5); font-size: 10px;">报告日期</p>
+                <p style="font-size: 12px;">{{reportDate}}</p>
+            </div>
+        </div>
+
+        <!-- 雷达图区域 -->
+        <div class="radar-section">
+            <h2 class="section-title">五维能力模型</h2>
+            {{#if radarImage}}
+            <img src="{{radarImage}}" alt="能力雷达图" class="radar-image">
+            {{else}}
+            <div class="radar-placeholder">[雷达图占位符]</div>
+            {{/if}}
+            <div class="scores-grid">
+                <div class="score-item">
+                    <div class="score-value" style="color: #ef4444;">{{R}}</div>
+                    <div class="score-label">风险管理 (R)</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" style="color: #3b82f6;">{{E}}</div>
+                    <div class="score-label">执行纪律 (E)</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" style="color: #22c55e;">{{L}}</div>
+                    <div class="score-label">逻辑深度 (L)</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" style="color: #f59e0b;">{{F}}</div>
+                    <div class="score-label">专注反思 (F)</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" style="color: #f97316;">{{A}}</div>
+                    <div class="score-label">心态韧性 (A)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 诊断结论 -->
+        <div class="section">
+            <h2 class="section-title">AI 深度诊断</h2>
+            <div class="diagnosis-box">
+                {{diagnosis}}
+            </div>
+            <div class="warning-box">
+                ⚠️ {{warning}}
+            </div>
+            <div class="advice-box">
+                ✅ {{advice}}
+            </div>
+        </div>
+
+        <!-- 系统致命漏洞 -->
+        <div class="section">
+            <h2 class="section-title">系统致命漏洞</h2>
+            <ul class="pain-list">
+                {{#each painPoints}}
+                <li>{{this}}</li>
+                {{/each}}
+            </ul>
+        </div>
+
+        <!-- 优化建议 -->
+        <div class="section">
+            <h2 class="section-title">系统优化建议</h2>
+            <ul class="tactics-list">
+                {{#each salesTactics}}
+                <li>{{this}}</li>
+                {{/each}}
+            </ul>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta-box">
+            <h3>🎯 解锁您的专属进阶方案</h3>
+            <p>添加德湃官方助理 Sera，获取 1对1 咨询服务</p>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>© 2026 Deltapex Trading | Institutional Grade Education</p>
+            <p style="margin-top: 5px;">本报告由德湃 AI 诊断引擎自动生成，仅供参考</p>
+            <p class="report-id" style="margin-top: 8px;">Report ID: {{reportId}}</p>
+        </div>
+    </div>
+</body>
+
+</html>

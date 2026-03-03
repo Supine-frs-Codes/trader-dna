@@ -1,0 +1,13 @@
+# Supabase 项目配置
+
+[api]
+enabled = true
+port = 54321
+
+# frontend 函数配置 - 允许公开访问
+[functions.frontend]
+verify_jwt = false
+
+# submit-assessment 函数配置 - 允许公开访问（前端需要调用）
+[functions.submit-assessment]
+verify_jwt = false

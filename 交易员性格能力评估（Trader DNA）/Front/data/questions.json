@@ -1,0 +1,593 @@
+[
+    {
+        "id": 1,
+        "dimension": "R",
+        "section": "风险耐受度 (Risk-R)",
+        "text": "你的账户在单日内出现多大比例的回撤会让你感到明显焦虑？",
+        "options": [
+            {
+                "label": "A",
+                "text": "1%-2%",
+                "scores": {
+                    "R": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "5%左右",
+                "scores": {
+                    "R": 3
+                }
+            },
+            {
+                "label": "C",
+                "text": "10%以上",
+                "scores": {
+                    "R": 1
+                }
+            },
+            {
+                "label": "D",
+                "text": "只要没爆仓就没感觉",
+                "scores": {
+                    "R": 0
+                },
+                "tag": "赌徒倾向"
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "dimension": "R",
+        "section": "风险耐受度 (Risk-R)",
+        "text": "当你在做一个高杠杆品种（如纳指或加密币）时，你更倾向于：",
+        "options": [
+            {
+                "label": "A",
+                "text": "轻仓位，宽止损",
+                "scores": {
+                    "R": 4
+                }
+            },
+            {
+                "label": "B",
+                "text": "重仓位，极小止损，追求爆发",
+                "scores": {
+                    "R": 2,
+                    "L": 3
+                }
+            },
+            {
+                "label": "C",
+                "text": "满仓进出，不设止损",
+                "scores": {
+                    "R": -5
+                }
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "dimension": "R",
+        "section": "风险耐受度 (Risk-R)",
+        "text": "如果市场出现极端行情导致跳空跳过你的止损位，你会：",
+        "options": [
+            {
+                "label": "A",
+                "text": "立即手动平仓，接受超额亏损",
+                "scores": {
+                    "R": 5,
+                    "E": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "锁仓，等待行情反转",
+                "scores": {
+                    "R": 1
+                }
+            },
+            {
+                "label": "C",
+                "text": "装死，不看盘了",
+                "scores": {
+                    "R": 0
+                }
+            }
+        ]
+    },
+    {
+        "id": 4,
+        "dimension": "R",
+        "section": "风险耐受度 (Risk-R)",
+        "text": "你目前的备用金（非交易资金）可以支撑你多久的无收入生活？",
+        "options": [
+            {
+                "label": "A",
+                "text": "12个月以上",
+                "scores": {
+                    "R": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "3-6个月",
+                "scores": {
+                    "R": 3
+                }
+            },
+            {
+                "label": "C",
+                "text": "基本全在股市/币圈里了",
+                "scores": {
+                    "R": 0
+                }
+            }
+        ]
+    },
+    {
+        "id": 5,
+        "dimension": "R",
+        "section": "风险耐受度 (Risk-R)",
+        "text": "对于盈利，你的心理预期是：",
+        "options": [
+            {
+                "label": "A",
+                "text": "每天稳健复利",
+                "scores": {
+                    "R": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "偶尔暴利，大赚小赔",
+                "scores": {
+                    "R": 3
+                }
+            },
+            {
+                "label": "C",
+                "text": "一夜翻倍",
+                "scores": {
+                    "R": 0
+                }
+            }
+        ]
+    },
+    {
+        "id": 6,
+        "dimension": "E",
+        "section": "执行力 (Execution-E)",
+        "text": "在过去一个月的交易中，你是否有过由于"不甘心"而撤销止损的行为？",
+        "options": [
+            {
+                "label": "A",
+                "text": "从来没有",
+                "scores": {
+                    "E": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "1-2次",
+                "scores": {
+                    "E": 2
+                }
+            },
+            {
+                "label": "C",
+                "text": "经常这样做",
+                "scores": {
+                    "E": -5
+                }
+            }
+        ]
+    },
+    {
+        "id": 7,
+        "dimension": "E",
+        "section": "执行力 (Execution-E)",
+        "text": "当你的系统没有给出入场信号，但盘面波动剧烈时，你会：",
+        "options": [
+            {
+                "label": "A",
+                "text": "坚决观望，不符合逻辑不入场",
+                "scores": {
+                    "E": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "忍不住轻仓试一下",
+                "scores": {
+                    "E": 1
+                }
+            },
+            {
+                "label": "C",
+                "text": "追进去，怕错过大行情",
+                "scores": {
+                    "E": -2
+                }
+            }
+        ]
+    },
+    {
+        "id": 8,
+        "dimension": "E",
+        "section": "执行力 (Execution-E)",
+        "text": "你是否能做到在每笔交易前都写好确定的出场计划？",
+        "options": [
+            {
+                "label": "A",
+                "text": "每单必写",
+                "scores": {
+                    "E": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "脑子里有大概位置",
+                "scores": {
+                    "E": 2
+                }
+            },
+            {
+                "label": "C",
+                "text": "走一步看一步",
+                "scores": {
+                    "E": 0
+                }
+            }
+        ]
+    },
+    {
+        "id": 9,
+        "dimension": "E",
+        "section": "执行力 (Execution-E)",
+        "text": "如果你连续止损三次，当第四次信号出现时，你的动作是：",
+        "options": [
+            {
+                "label": "A",
+                "text": "严格按信号执行",
+                "scores": {
+                    "E": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "犹豫，错失最佳入场位",
+                "scores": {
+                    "E": 1
+                }
+            },
+            {
+                "label": "C",
+                "text": "放弃该信号，开始怀疑系统",
+                "scores": {
+                    "E": 0
+                }
+            }
+        ]
+    },
+    {
+        "id": 10,
+        "dimension": "E",
+        "section": "执行力 (Execution-E)",
+        "text": "当盈利达到目标位，但行情看起来还在涨，你会：",
+        "options": [
+            {
+                "label": "A",
+                "text": "严格执行止盈，落袋为安",
+                "scores": {
+                    "E": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "撤掉止盈，试图贪更多",
+                "scores": {
+                    "E": -3
+                }
+            },
+            {
+                "label": "C",
+                "text": "平掉一半，移动止损保利润",
+                "scores": {
+                    "E": 4
+                }
+            }
+        ]
+    },
+    {
+        "id": 11,
+        "dimension": "L",
+        "section": "逻辑深度 (Logic-L)",
+        "text": "你认为价格变动的根本驱动力是什么？",
+        "options": [
+            {
+                "label": "A",
+                "text": "指标（如MACD）的金叉死叉",
+                "scores": {
+                    "L": 1
+                }
+            },
+            {
+                "label": "B",
+                "text": "市场消息面和政策面",
+                "scores": {
+                    "L": 2
+                }
+            },
+            {
+                "label": "C",
+                "text": "主动买盘与被动卖盘的订单流失衡",
+                "scores": {
+                    "L": 5
+                }
+            }
+        ]
+    },
+    {
+        "id": 12,
+        "dimension": "L",
+        "section": "逻辑深度 (Logic-L)",
+        "text": "看到一个巨大的成交量异常增加，你的理解是：",
+        "options": [
+            {
+                "label": "A",
+                "text": "只是人多，行情要启动了",
+                "scores": {
+                    "L": 1
+                }
+            },
+            {
+                "label": "B",
+                "text": "可能是机构在对倒或流动性陷阱",
+                "scores": {
+                    "L": 5
+                }
+            },
+            {
+                "label": "C",
+                "text": "没感觉，量能不重要",
+                "scores": {
+                    "L": 0
+                }
+            }
+        ]
+    },
+    {
+        "id": 13,
+        "dimension": "L",
+        "section": "逻辑深度 (Logic-L)",
+        "text": "当价格在一个关键支撑位停滞不前时，你通过订单流观察到：",
+        "options": [
+            {
+                "label": "A",
+                "text": "这里有大额被动买单正在拦截",
+                "scores": {
+                    "L": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "这里没人卖了",
+                "scores": {
+                    "L": 2
+                }
+            },
+            {
+                "label": "C",
+                "text": "不知道怎么观察盘口",
+                "scores": {
+                    "L": 0
+                }
+            }
+        ]
+    },
+    {
+        "id": 14,
+        "dimension": "L",
+        "section": "逻辑深度 (Logic-L)",
+        "text": "你如何理解"流动性"这个概念？",
+        "options": [
+            {
+                "label": "A",
+                "text": "成交量很大就是流动性好",
+                "scores": {
+                    "L": 2
+                }
+            },
+            {
+                "label": "B",
+                "text": "能够让你在不显著改变价格的情况下入场的单量",
+                "scores": {
+                    "L": 5
+                }
+            },
+            {
+                "label": "C",
+                "text": "钱多就是流动性",
+                "scores": {
+                    "L": 1
+                }
+            }
+        ]
+    },
+    {
+        "id": 15,
+        "dimension": "L",
+        "section": "逻辑深度 (Logic-L)",
+        "text": "在德湃学习订单流，你最看重哪一点？",
+        "options": [
+            {
+                "label": "A",
+                "text": "能够看到"机构的足迹"而不只是K线",
+                "scores": {
+                    "L": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "能够获得一个高胜率的EA",
+                "scores": {
+                    "L": 1
+                }
+            },
+            {
+                "label": "C",
+                "text": "能够预测未来的价格",
+                "scores": {
+                    "L": 2
+                }
+            }
+        ]
+    },
+    {
+        "id": 16,
+        "dimension": "F",
+        "section": "专注力与反思 (Focus-F)",
+        "text": "你是否有每天记录《交易日志》并复盘足迹图的习惯？",
+        "options": [
+            {
+                "label": "A",
+                "text": "坚持半年以上",
+                "scores": {
+                    "F": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "断断续续，偶尔做",
+                "scores": {
+                    "F": 2
+                }
+            },
+            {
+                "label": "C",
+                "text": "从来不记",
+                "scores": {
+                    "F": 0
+                }
+            }
+        ]
+    },
+    {
+        "id": 17,
+        "dimension": "F",
+        "section": "专注力与反思 (Focus-F)",
+        "text": "在复盘时，你花时间最多的是：",
+        "options": [
+            {
+                "label": "A",
+                "text": "检查自己的入场是否符合逻辑",
+                "scores": {
+                    "F": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "计算今天亏了或赚了多少钱",
+                "scores": {
+                    "F": 0
+                }
+            },
+            {
+                "label": "C",
+                "text": "寻找下一个牛股/品种",
+                "scores": {
+                    "F": 2
+                }
+            }
+        ]
+    },
+    {
+        "id": 18,
+        "dimension": "F",
+        "section": "专注力与反思 (Focus-F)",
+        "text": "你能在不看手机、不切换屏幕的情况下，盯着动态盘口多久？",
+        "options": [
+            {
+                "label": "A",
+                "text": "2小时以上",
+                "scores": {
+                    "F": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "30分钟就想刷朋友圈",
+                "scores": {
+                    "F": 1
+                }
+            },
+            {
+                "label": "C",
+                "text": "没盯着看，挂单就不管了",
+                "scores": {
+                    "F": 0
+                }
+            }
+        ]
+    },
+    {
+        "id": 19,
+        "dimension": "F",
+        "section": "专注力与反思 (Focus-F)",
+        "text": "当你的策略失效一段时间，你的第一反应是：",
+        "options": [
+            {
+                "label": "A",
+                "text": "回测历史数据，寻找市场环境的变化点",
+                "scores": {
+                    "F": 5,
+                    "L": 3
+                }
+            },
+            {
+                "label": "B",
+                "text": "上网寻找新的大师或系统",
+                "scores": {
+                    "F": 0
+                }
+            },
+            {
+                "label": "C",
+                "text": "觉得庄家在针对我",
+                "scores": {
+                    "F": -2
+                }
+            }
+        ]
+    },
+    {
+        "id": 20,
+        "dimension": "F",
+        "section": "专注力与反思 (Focus-F)",
+        "text": "你愿意为了掌握订单流这门技术，投入多长时间的模拟盘练习？",
+        "options": [
+            {
+                "label": "A",
+                "text": "直到胜率和执行力达标（3个月以上）",
+                "scores": {
+                    "F": 5
+                }
+            },
+            {
+                "label": "B",
+                "text": "1个月左右，想赶紧实盘",
+                "scores": {
+                    "F": 2
+                }
+            },
+            {
+                "label": "C",
+                "text": "1周，直接进场开干",
+                "scores": {
+                    "F": 0
+                }
+            }
+        ]
+    }
+]
